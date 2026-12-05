@@ -1,0 +1,197 @@
+version: 2
+models:
+- name: All_years_data
+  columns:
+  - name: isbn
+    data_tests:
+    - not_null
+  - name: sales_year
+    data_tests:
+    - not_null
+  - name: position
+    data_tests:
+    - not_null
+  - name: source_year
+    data_tests:
+    - not_null
+- name: Int_Books
+  columns:
+  - name: isbn
+    data_tests:
+    - not_null
+    - unique
+  - name: binding
+    data_tests:
+    - accepted_values:
+        arguments:
+          values:
+          - Paperback
+          - Hardback
+- name: Int_Sales
+  columns:
+  - name: sales_id
+    data_tests:
+    - not_null
+    - unique
+  - name: isbn
+    data_tests:
+    - not_null
+  - name: sales_year
+    data_tests:
+    - not_null
+  - name: position
+    data_tests:
+    - not_null
+  - name: volume_sold
+    data_tests:
+    - not_null
+  - name: sales_value
+    data_tests:
+    - not_null
+- name: Int_Good_Reads
+  columns:
+  - name: isbn
+    data_tests:
+    - not_null
+    - unique
+- name: Int_Google_Books
+  columns:
+  - name: isbn
+    data_tests:
+    - not_null
+    - unique
+- name: Int_Authors_Ratings
+  columns:
+  - name: author_id
+    data_tests:
+    - not_null
+    - unique
+- name: dim_Books
+  columns:
+  - name: isbn
+    data_tests:
+    - not_null
+    - unique
+  - name: genre
+    data_tests:
+    - not_null
+- name: dim_Authors
+  columns:
+  - name: author_id
+    data_tests:
+    - not_null
+    - unique
+- name: dim_Genres
+  columns:
+  - name: genre_id
+    data_tests:
+    - not_null
+    - unique
+  - name: genre
+    data_tests:
+    - not_null
+    - unique
+- name: fact_Sales
+  data_tests:
+  - dbt_utils.unique_combination_of_columns:
+      arguments:
+        combination_of_columns:
+          - sales_year
+          - position
+  columns:
+  - name: sales_id
+    data_tests:
+    - not_null
+    - unique
+  - name: isbn
+    data_tests:
+    - not_null
+    - relationships:
+        arguments:
+          to: ref('dim_Books')
+          field: isbn
+        config:
+          severity: warn
+  - name: author_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_Authors')
+          field: author_id
+  - name: genre_id
+    data_tests:
+    - relationships:
+        arguments:
+          to: ref('dim_Genres')
+          field: genre_id
+  - name: sales_year
+    data_tests:
+    - not_null
+  - name: volume_sold
+    data_tests:
+    - not_null
+    - non_negative
+  - name: sales_value
+    data_tests:
+    - not_null
+    - non_negative
+- name: revenue_by_authors
+  columns:
+  - name: author_name
+    data_tests:
+    - not_null
+    - unique
+- name: revenues_by_publishers
+  columns:
+  - name: publisher_group
+    data_tests:
+    - not_null
+    - unique
+- name: sales_by_genre
+  columns:
+  - name: genre
+    data_tests:
+    - not_null
+    - unique
+- name: top_selling_authors
+  columns:
+  - name: author_name
+    data_tests:
+    - not_null
+    - unique
+- name: top_selling_publishers
+  columns:
+  - name: publisher_group
+    data_tests:
+    - not_null
+    - unique
+- name: top_selling_books_by_year
+  columns:
+  - name: sales_year
+    data_tests:
+    - not_null
+  - name: isbn
+    data_tests:
+    - not_null
+  - name: sales_rank
+    data_tests:
+    - not_null
+- name: Yearly_Sales_Trends
+  columns:
+  - name: sales_year
+    data_tests:
+    - not_null
+    - unique
+unit_tests:
+- name: genre_dimension_deduplicates
+  model: dim_Genres
+  given:
+  - input: ref('dim_Books')
+    rows:
+    - genre: Fiction
+    - genre: Fiction
+    - genre: Unknown
+  expect:
+    rows:
+    - genre: Fiction
+    - genre: Unknown

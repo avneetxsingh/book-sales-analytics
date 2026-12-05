@@ -1,0 +1,32 @@
+# Local credentials and Snowflake client settings
+.env
+.env.*
+!.env.example
+profiles.yml
+profiles.yaml
+connections.toml
+config.toml
+credentials.json
+secrets.toml
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+.dbt/
+.snowflake/
+.user.yml
+# Generated dependencies, run results, and workstation files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+target/
+dbt_packages/
+logs/
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+.pytest_cache/

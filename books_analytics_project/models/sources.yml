@@ -1,0 +1,15 @@
+version: 2
+
+sources:
+  - name: practice
+    description: A separately loaded practice feed for checking ingestion freshness.
+    database: "{{ target.database }}"
+    schema: "{{ target.schema }}"
+    tables:
+      - name: book_rating_feed
+        description: Each row records the arrival of one sample book rating.
+        config:
+          loaded_at_field: loaded_at
+          freshness:
+            warn_after: {count: 24, period: hour}
+            error_after: {count: 48, period: hour}

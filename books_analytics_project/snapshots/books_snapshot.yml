@@ -1,0 +1,12 @@
+snapshots:
+  - name: books_snapshot
+    relation: ref('book_snapshot_source')
+    config:
+      schema: snapshots
+      unique_key: isbn
+      strategy: check
+      check_cols:
+        - book_title
+        - book_author
+        - gr_rating
+        - genre

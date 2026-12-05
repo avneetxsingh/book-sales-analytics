@@ -1,0 +1,37 @@
+name: 'books_analytics_project'
+version: '1.0.0'
+config-version: 2
+
+profile: 'books_analytics_project'
+
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+models:
+  books_analytics_project:
+    Stage:
+      +materialized: table
+    
+    Intermediate:
+      +materialized: view
+
+    Mart:
+      +materialized: table
+
+seeds:
+  books_analytics_project:
+    +schema: raw
+    +quote_columns: true
+    +column_types:
+      ISBN: varchar
+      Publ_Date: varchar
+      GR_Pages: varchar
+      GB_Pages: varchar

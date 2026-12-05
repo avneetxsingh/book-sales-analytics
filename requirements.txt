@@ -1,0 +1,3 @@
+# Pin the Core and adapter versions used to validate this project.
+dbt-core==1.13.0b1
+dbt-snowflake==1.12.6
