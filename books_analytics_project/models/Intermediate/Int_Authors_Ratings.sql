@@ -3,7 +3,8 @@ WITH author_ratings AS (
     SELECT
         a.author_name,
         a.publisher_group,
-        ROUND(AVG(g.gr_rating), 2) AS avg_rating
+        -- Decimal arithmetic keeps averages ending in .005 consistent across rebuilds.
+        ROUND(AVG(CAST(g.gr_rating AS NUMBER(10, 6))), 2) AS avg_rating
 
     FROM {{ ref('author_books') }} a
 
